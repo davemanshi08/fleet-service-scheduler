@@ -1,0 +1,8 @@
+{
+  "name": "Fleet Service Scheduler",
+  "short_name": "Scheduler",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8"
+}

@@ -1,0 +1,50 @@
+@model DayViewModel
+<section class="day-nav">
+  <a asp-action="Index" asp-route-day="@Model.Day.AddDays(-1).ToString("yyyy-MM-dd")">&larr; Previous</a>
+  <h2>@Model.Day.ToString("dddd d MMM yyyy")</h2>
+  <a asp-action="Index" asp-route-day="@Model.Day.AddDays(1).ToString("yyyy-MM-dd")">Next &rarr;</a>
+</section>
+
+@if (TempData["Message"] is string msg) { <p class="ok" role="status">@msg</p> }
+
+<div class="layout">
+  <form asp-action="Create" method="post" class="card">
+    <h3>New booking</h3>
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+    <label asp-for="Form.Registration"></label>
+    <input asp-for="Form.Registration" />
+    <span asp-validation-for="Form.Registration" class="error"></span>
+    <label asp-for="Form.CustomerEmail"></label>
+    <input asp-for="Form.CustomerEmail" />
+    <span asp-validation-for="Form.CustomerEmail" class="error"></span>
+    <label asp-for="Form.Service"></label>
+    <select asp-for="Form.Service" asp-items="Html.GetEnumSelectList<ServiceType>()"></select>
+    <label asp-for="Form.StartUtc"></label>
+    <input asp-for="Form.StartUtc" type="datetime-local" step="900" />
+    <label class="inline"><input asp-for="Form.HeavyVehicle" /> Heavy vehicle</label>
+    <button type="submit">Book</button>
+  </form>
+
+  <div class="card">
+    <h3>Bookings (<span id="count">@Model.Bookings.Count</span>)</h3>
+    <table id="bookings" data-day="@Model.Day.ToString("yyyy-MM-dd")">
+      <thead><tr><th>Time</th><th>Bay</th><th>Vehicle</th><th>Service</th><th></th></tr></thead>
+      <tbody>
+      @foreach (var b in Model.Bookings)
+      {
+        <tr>
+          <td>@b.StartUtc.ToString("HH:mm")–@b.EndUtc.ToString("HH:mm")</td>
+          <td>@b.Bay?.Name</td>
+          <td class="mono">@b.Registration</td>
+          <td>@b.Service</td>
+          <td>
+            <form asp-action="Cancel" asp-route-id="@b.Id" asp-route-day="@Model.Day.ToString("yyyy-MM-dd")" method="post">
+              <button type="submit" class="link">Cancel</button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>

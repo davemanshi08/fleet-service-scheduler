@@ -1,0 +1,14 @@
+trigger: [main]
+pool: { vmImage: ubuntu-latest }
+steps:
+  - task: UseDotNet@2
+    inputs: { packageType: sdk, version: 8.0.x }
+  - script: dotnet test -c Release --logger trx
+    displayName: Build and test
+  - task: PublishTestResults@2
+    condition: always()
+    inputs: { testResultsFormat: VSTest, testResultsFiles: '**/*.trx' }
+  - script: dotnet publish src/FleetScheduler.Web -c Release -o $(Build.ArtifactStagingDirectory)
+    displayName: Publish
+  - publish: $(Build.ArtifactStagingDirectory)
+    artifact: web
